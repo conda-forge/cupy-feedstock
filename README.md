@@ -30,7 +30,7 @@ Development: https://github.com/cupy/cupy/
 
 Documentation: https://docs.cupy.dev/en/stable/
 
-This is the CuPy core package without any dependencies on the CUDA libraries, suitable for
+This is the CuPy core package without dependencies on the CUDA math libraries, suitable for
 deployment under resource constraint. You need to install the needed dependencies explicitly.
 
 Current build status
