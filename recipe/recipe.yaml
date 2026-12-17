@@ -2,9 +2,9 @@ schema_version: 1
 
 context:
   name: cupy
-  version: "14.2.0"
-  sha256: cfed725e612178cfbdbf62f4a3a598b60edecbbca718c0d4580c21a16ae4a62c
-  number: 5
+  version: "14.3.0"
+  sha256: a94b16f168079d55e51ca1229cbed9712fc5be4e8226115e524b31d03be722c0
+  number: 0
   target_name: ${{ "sbsa-linux" if aarch64 else 'ppc64le-linux' if ppc64le else 'x86_64-linux' if linux else "x64" if win else "" }}
   cuda_compiler_version: ${{ cuda_compiler_version if cuda_compiler_version is defined else "None" }}
   cuda_major: ${{ 0 if cuda_compiler_version == "None" else (cuda_compiler_version | split("."))[0] | int }}
@@ -21,7 +21,9 @@ source:
 build:
   # For CUDA 12, the compiler version is hard-coded in the cuda120.yaml migrator
   number: ${{ number }}
-  skip: match(python, "<3.10") or cuda_compiler_version not in ("12.9", "13.4") or ppc64le
+  # nvmath-python-core (required since v14.3) has no free-threaded, Python 3.15 or win-arm64
+  # builds on conda-forge yet, so those are skipped (and Windows on Arm cannot be enabled).
+  skip: match(python, "<3.11") or match(python, ">=3.15") or is_freethreading or cuda_compiler_version not in ("12.9", "13.5") or ppc64le
 
 outputs:
   - package:
@@ -30,7 +32,7 @@ outputs:
     build:
       # For CUDA 12, the compiler version is hard-coded in the cuda120.yaml migrator
       number: ${{ number }}
-      skip: match(python, "<3.10") or cuda_compiler_version not in ("12.9", "13.4") or ppc64le
+      skip: match(python, "<3.11") or match(python, ">=3.15") or is_freethreading or cuda_compiler_version not in ("12.9", "13.5") or ppc64le
     requirements:
       host:
         - python
@@ -71,7 +73,7 @@ outputs:
     build:
       # For CUDA 12, the compiler version is hard-coded in the cuda120.yaml migrator
       number: ${{ number }}
-      skip: match(python, "<3.10") or cuda_compiler_version not in ("12.9", "13.4") or ppc64le
+      skip: match(python, "<3.11") or match(python, ">=3.15") or is_freethreading or cuda_compiler_version not in ("12.9", "13.5") or ppc64le
       script:
         env:
           CONDA_OVERRIDE_CUDA: ${{ conda_override_cuda }}
@@ -99,6 +101,8 @@ outputs:
             - cython >=3.2,!=3.2.6,<3.3
             - numpy 2.*
             - setuptools >=77
+            - nvmath-python-core >=1.1.0,<2
+            - cuda-bindings ${{ cuda_compiler_version }}.*
             - if: linux
               then: cuda-driver-dev
             - cuda-cudart-dev
@@ -121,6 +125,9 @@ outputs:
         - cython >=3.2,!=3.2.6,<3.3
         - numpy 2.*
         - cuda-version ==${{ cuda_compiler_version }}
+        # cimported at build time; cuda-bindings must not be newer than the CUDA headers
+        - nvmath-python-core >=1.1.0,<2
+        - cuda-bindings ${{ cuda_compiler_version }}.*
         - if: linux
           then: cuda-driver-dev
         - cuda-cudart-dev
@@ -141,6 +148,11 @@ outputs:
         - python
         - cuda-pathfinder >=1.3.4,<2.0a0
         - numpy >=2.0
+        - ${{ pin_compatible("nvmath-python-core", lower_bound="x.x.x", upper_bound="x") }}
+        - if: match(cuda_compiler_version, "<13")
+          then: cuda-bindings >=12.9.0,<13
+          else: cuda-bindings >=13.0.1,<14
+        - cuda-core
       ignore_run_exports:
         by_name:
           - if: linux
@@ -168,7 +180,7 @@ outputs:
         - ${{ pin_compatible('libcurand', lower_bound='x', upper_bound='x') }}
         - ${{ pin_compatible('libcusolver', lower_bound='x', upper_bound='x') }}
         - ${{ pin_compatible('libcusparse', lower_bound='x', upper_bound='x') }}
-        - scipy >=1.14,<1.18
+        - scipy >=1.14,<1.19
         - optuna >=3.0
         - __cuda >=${{ cuda_major }}.0
         - if: linux
@@ -185,7 +197,7 @@ outputs:
       summary: |
         CuPy: NumPy & SciPy for GPU
       description: |
-        This is the CuPy core package without any dependencies on the CUDA libraries, suitable for
+        This is the CuPy core package without dependencies on the CUDA math libraries, suitable for
         deployment under resource constraint. You need to install the needed dependencies explicitly.
       homepage: https://cupy.dev/
       repository: https://github.com/cupy/cupy/
