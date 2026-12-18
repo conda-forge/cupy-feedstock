@@ -104,6 +104,8 @@ outputs:
             - if: linux
               then: cuda-driver-dev
             - cuda-cudart-dev
+            - if: match(cuda_compiler_version, ">=13")
+              then: cuda-crt-dev_${{ target_platform }}
             - cuda-nvrtc-dev
             - cuda-nvtx-dev
             - cuda-profiler-api
@@ -128,6 +130,9 @@ outputs:
           then: cuda-driver-dev
         - cuda-cudart-dev
         - cuda-cudart-static
+        # since CUDA 13 the cudart headers need crt/host_defines.h from this package
+        - if: match(cuda_compiler_version, ">=13")
+          then: cuda-crt-dev_${{ target_platform }}
         - cuda-nvrtc-dev
         - cuda-nvtx-dev
         - cuda-profiler-api
