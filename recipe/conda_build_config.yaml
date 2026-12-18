@@ -17,4 +17,13 @@ cxx_compiler_version:          # [(linux and (x86_64 or aarch64)) and os.environ
 fortran_compiler_version:      # [(linux and (x86_64 or aarch64)) and os.environ.get("CF_CUDA_ENABLED", "False") == "True"]
   - 14                         # [(linux and (x86_64 or aarch64)) and os.environ.get("CF_CUDA_ENABLED", "False") == "True"]
   - 14                         # [(linux and (x86_64 or aarch64)) and os.environ.get("CF_CUDA_ENABLED", "False") == "True"]
-  
+
+# CUDA on win-arm64 is not in the global pinning yet (first supported in CUDA 13.4)
+cuda_compiler_version:         # [win and arm64]
+  - 13.5                       # [win and arm64]
+
+c_compiler_version:            # [win and arm64]
+  - 2026                       # [win and arm64]
+
+cxx_compiler_version:          # [win and arm64]
+  - 2026                       # [win and arm64]
