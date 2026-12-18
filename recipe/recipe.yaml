@@ -107,11 +107,8 @@ outputs:
             - cuda-nvrtc-dev
             - cuda-nvtx-dev
             - cuda-profiler-api
-            - libcublas-dev
             - libcufft-dev
             - libcurand-dev
-            - libcusolver-dev
-            - libcusparse-dev
           # optional dependencies for CUDA 11.2+
             - if: linux
               then: nccl ~=2.17
@@ -134,11 +131,8 @@ outputs:
         - cuda-nvrtc-dev
         - cuda-nvtx-dev
         - cuda-profiler-api
-        - libcublas-dev
         - libcufft-dev
         - libcurand-dev
-        - libcusolver-dev
-        - libcusparse-dev
         # optional dependencies (cuTENSOR is not available on win-arm64)
         - if: linux
           then: nccl ~=2.17
@@ -167,19 +161,13 @@ outputs:
           - cuda-nvrtc-dev
           - cuda-nvtx-dev
           - cuda-profiler-api
-          - libcublas-dev
           - libcufft-dev
           - libcurand-dev
-          - libcusolver-dev
-          - libcusparse-dev
       run_constraints:
         - ${{ pin_compatible("cuda-version", lower_bound="x") }}
         - ${{ pin_compatible('cuda-nvrtc', lower_bound='x', upper_bound='x') }}
-        - ${{ pin_compatible('libcublas', lower_bound='x', upper_bound='x') }}
         - ${{ pin_compatible('libcufft', lower_bound='x', upper_bound='x') }}
         - ${{ pin_compatible('libcurand', lower_bound='x', upper_bound='x') }}
-        - ${{ pin_compatible('libcusolver', lower_bound='x', upper_bound='x') }}
-        - ${{ pin_compatible('libcusparse', lower_bound='x', upper_bound='x') }}
         - scipy >=1.14,<1.19
         - optuna >=3.0
         - __cuda >=${{ cuda_major }}.0
