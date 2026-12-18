@@ -4,7 +4,7 @@ context:
   name: cupy
   version: "14.3.0"
   sha256: a94b16f168079d55e51ca1229cbed9712fc5be4e8226115e524b31d03be722c0
-  number: 0
+  number: 1
   target_name: ${{ "sbsa-linux" if aarch64 else 'ppc64le-linux' if ppc64le else 'x86_64-linux' if linux else "x64" if win else "" }}
   cuda_compiler_version: ${{ cuda_compiler_version if cuda_compiler_version is defined else "None" }}
   cuda_major: ${{ 0 if cuda_compiler_version == "None" else (cuda_compiler_version | split("."))[0] | int }}
@@ -21,9 +21,7 @@ source:
 build:
   # For CUDA 12, the compiler version is hard-coded in the cuda120.yaml migrator
   number: ${{ number }}
-  # nvmath-python-core (required since v14.3) has no free-threaded, Python 3.15 or win-arm64
-  # builds on conda-forge yet, so those are skipped (and Windows on Arm cannot be enabled).
-  skip: match(python, "<3.11") or match(python, ">=3.15") or is_freethreading or cuda_compiler_version not in ("12.9", "13.5") or ppc64le
+  skip: match(python, "<3.11") or cuda_compiler_version not in ("12.9", "13.5") or ppc64le
 
 outputs:
   - package:
@@ -32,7 +30,7 @@ outputs:
     build:
       # For CUDA 12, the compiler version is hard-coded in the cuda120.yaml migrator
       number: ${{ number }}
-      skip: match(python, "<3.11") or match(python, ">=3.15") or is_freethreading or cuda_compiler_version not in ("12.9", "13.5") or ppc64le
+      skip: match(python, "<3.11") or cuda_compiler_version not in ("12.9", "13.5") or ppc64le
     requirements:
       host:
         - python
@@ -73,7 +71,7 @@ outputs:
     build:
       # For CUDA 12, the compiler version is hard-coded in the cuda120.yaml migrator
       number: ${{ number }}
-      skip: match(python, "<3.11") or match(python, ">=3.15") or is_freethreading or cuda_compiler_version not in ("12.9", "13.5") or ppc64le
+      skip: match(python, "<3.11") or cuda_compiler_version not in ("12.9", "13.5") or ppc64le
       script:
         env:
           CONDA_OVERRIDE_CUDA: ${{ conda_override_cuda }}
